@@ -51,7 +51,7 @@ export function Input({
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
       {label && (
-        <label htmlFor={idCampo} className="text-sm font-medium text-gray-900">
+        <label htmlFor={idCampo} className="px-1 text-sm font-medium text-gray-900">
           {label}
         </label>
       )}
@@ -62,7 +62,7 @@ export function Input({
             size={18}
             stroke={1.75}
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gray-400"
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-gray-400"
           />
         )}
         <input
@@ -70,11 +70,11 @@ export function Input({
           aria-invalid={error ? true : undefined}
           aria-describedby={mensaje ? idMensaje : undefined}
           className={[
-            'w-full rounded-lg bg-white text-gray-900 ring-1 ring-inset placeholder:text-gray-400',
+            'w-full rounded-full bg-white text-gray-900 ring-1 ring-inset placeholder:text-gray-400',
             'focus:ring-2 focus:outline-none',
             'disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500',
             error ? 'ring-red-500 focus:ring-red-600' : 'ring-gray-300 focus:ring-teal-600',
-            Icono ? 'pr-3 pl-10' : 'px-3',
+            Icono ? 'pr-4 pl-10' : 'px-4',
             estilosTamano[size],
           ].join(' ')}
           {...resto}
@@ -82,7 +82,7 @@ export function Input({
       </div>
 
       {mensaje && (
-        <p id={idMensaje} className={`text-sm ${error ? 'text-red-600' : 'text-gray-500'}`}>
+        <p id={idMensaje} className={`px-1 text-sm ${error ? 'text-red-600' : 'text-gray-500'}`}>
           {mensaje}
         </p>
       )}
