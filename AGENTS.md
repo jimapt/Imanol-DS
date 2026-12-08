@@ -13,6 +13,7 @@ Imanol-DS reúne las piezas con las que se construyen esas pantallas: fundamento
 - **React con TypeScript**, usando **Vite** para arrancar y empaquetar el proyecto.
 - **Tailwind** para los estilos.
 - **Tabler Icons** para los iconos.
+- **Storybook** para ver y documentar los componentes. Se arranca con `npm run storybook` y siempre está en el puerto 6006 (`http://localhost:6006`).
 - **Ninguna librería de componentes**: los componentes los creamos desde cero. No añadas librerías como MUI, Chakra, shadcn/ui, Radix o similares.
 
 ## Cómo trabajamos
@@ -21,3 +22,12 @@ Imanol-DS reúne las piezas con las que se construyen esas pantallas: fundamento
 - **Siempre en una rama con PR**: nunca subas cambios directamente a `main`. Crea una rama, haz los cambios y abre una pull request.
 - **Explica los cambios sin jerga**: qué has cambiado y por qué, con palabras sencillas que entienda alguien que está aprendiendo.
 - **Si cambias `package.json`, actualiza `package-lock.json` en la misma PR**.
+
+## Cuando crees o cambies un componente
+
+Cada componente vive en `src/components/` y siempre va acompañado de dos cosas, en la misma PR:
+
+1. **Su historia de Storybook**: un archivo `NombreDelComponente.stories.tsx` al lado del componente, con `title: 'Componentes/NombreDelComponente'`, una historia `Playground` y una historia por cada variante y estado (tamaños, con icono, con error, desactivado…). Usa como modelo las historias que ya existen.
+2. **Su fila en `docs/componentes.md`**: la tabla de estado de los componentes, con ✅ en la columna Storybook cuando tenga historia. Mantén la tabla en orden alfabético.
+
+`docs/componentes.md` es la fuente única del estado de los componentes: no copies su contenido en ningún otro sitio. La página Status de Storybook (`src/stories/Status.mdx`) ya la lee y la pinta sola.
