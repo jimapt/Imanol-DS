@@ -1,184 +1,113 @@
-import {
-  IconCalendarEvent,
-  IconChartBar,
-  IconDental,
-  IconEye,
-  IconHeartbeat,
-  IconMicrophone,
-  IconPill,
-  IconStethoscope,
-} from '@tabler/icons-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
+import Tailwind from './Tailwind'
 
 /*
-  Página "Tailwind"
-  -----------------
-  Esta página enseña los valores que Tailwind trae de serie (por defecto).
-  OJO: no son todavía los valores de nuestro design system (Imanol-DS).
-  Sirven como punto de partida para ver qué hay y luego elegir los nuestros.
+  Índice de Imanol-DS
+  -------------------
+  Un menú arriba y, debajo, la página elegida. Cada página tiene su propia
+  dirección, con "#/" delante:
+
+  - #/            → Inicio (la lista de páginas)
+  - #/tailwind    → la página Tailwind
+  - #/<nombre>    → cada pantalla de src/screens/ (por ejemplo, #/antes)
+
+  Las pantallas se encuentran solas: basta con crear un archivo en
+  src/screens/ (por ejemplo src/screens/citas.tsx) que exporte por defecto
+  su componente y, si quieres, un "titulo" para el menú. No hay que
+  apuntarlo en ningún sitio más.
 */
 
-// Los 26 colores que trae Tailwind v4, en el mismo orden que su documentación.
-const colores = [
-  'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal',
-  'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink',
-  'rose', 'slate', 'gray', 'zinc', 'neutral', 'stone', 'mauve', 'olive',
-  'mist', 'taupe',
-]
-
-// Cada color tiene 11 tonos: del 50 (muy claro) al 950 (muy oscuro).
-const tonos = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
-
-// La escala de espaciado. En Tailwind cada paso vale 0,25rem (4 px):
-// "4" significa 4 × 4 px = 16 px. Estos son los pasos más habituales.
-const espacios = [
-  '0', 'px', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '5', '6', '7',
-  '8', '9', '10', '11', '12', '14', '16', '20', '24', '28', '32', '36', '40',
-  '44', '48', '52', '56', '60', '64', '72', '80', '96',
-]
-
-function aPixeles(paso: string) {
-  if (paso === 'px') return '1 px'
-  return `${Number(paso) * 4} px`
+type Pagina = {
+  ruta: string
+  titulo: string
+  Componente: ComponentType
 }
 
-// Radios de las esquinas (las clases están escritas enteras a propósito,
-// así Tailwind las encuentra y las crea).
-const radios = [
-  { clase: 'rounded-none', valor: '0' },
-  { clase: 'rounded-xs', valor: '2 px' },
-  { clase: 'rounded-sm', valor: '4 px' },
-  { clase: 'rounded-md', valor: '6 px' },
-  { clase: 'rounded-lg', valor: '8 px' },
-  { clase: 'rounded-xl', valor: '12 px' },
-  { clase: 'rounded-2xl', valor: '16 px' },
-  { clase: 'rounded-3xl', valor: '24 px' },
-  { clase: 'rounded-4xl', valor: '32 px' },
-  { clase: 'rounded-full', valor: 'círculo' },
-]
+// Vite busca todos los archivos .tsx de src/screens/ y nos los da ya cargados.
+const archivosDePantallas = import.meta.glob<{ default: ComponentType; titulo?: string }>(
+  './screens/*.tsx',
+  { eager: true },
+)
 
-// Tamaños de texto.
-const textos = [
-  { clase: 'text-xs', valor: '12 px' },
-  { clase: 'text-sm', valor: '14 px' },
-  { clase: 'text-base', valor: '16 px' },
-  { clase: 'text-lg', valor: '18 px' },
-  { clase: 'text-xl', valor: '20 px' },
-  { clase: 'text-2xl', valor: '24 px' },
-  { clase: 'text-3xl', valor: '30 px' },
-  { clase: 'text-4xl', valor: '36 px' },
-  { clase: 'text-5xl', valor: '48 px' },
-  { clase: 'text-6xl', valor: '60 px' },
-  { clase: 'text-7xl', valor: '72 px' },
-  { clase: 'text-8xl', valor: '96 px' },
-  { clase: 'text-9xl', valor: '128 px' },
-]
+// De "./screens/antes.tsx" sacamos la ruta "antes".
+const pantallas: Pagina[] = Object.entries(archivosDePantallas)
+  .map(([archivo, modulo]) => {
+    const ruta = archivo.replace('./screens/', '').replace('.tsx', '')
+    return { ruta, titulo: modulo.titulo ?? ruta, Componente: modulo.default }
+  })
+  .sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'))
 
-// 8 iconos de Tabler relacionados con Osaki.
-const iconos = [
-  { nombre: 'IconHeartbeat', Icono: IconHeartbeat },
-  { nombre: 'IconPill', Icono: IconPill },
-  { nombre: 'IconStethoscope', Icono: IconStethoscope },
-  { nombre: 'IconCalendarEvent', Icono: IconCalendarEvent },
-  { nombre: 'IconDental', Icono: IconDental },
-  { nombre: 'IconEye', Icono: IconEye },
-  { nombre: 'IconMicrophone', Icono: IconMicrophone },
-  { nombre: 'IconChartBar', Icono: IconChartBar },
-]
+const paginas: Pagina[] = [{ ruta: 'tailwind', titulo: 'Tailwind', Componente: Tailwind }, ...pantallas]
 
-function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
+// Lee la ruta de la dirección: "#/antes" → "antes".
+function rutaActual() {
+  return window.location.hash.replace(/^#\/?/, '')
+}
+
+function Inicio() {
   return (
-    <section className="mt-12">
-      <h2 className="mb-4 text-2xl font-semibold">{titulo}</h2>
-      {children}
-    </section>
+    <div className="mx-auto max-w-3xl p-8 text-gray-900">
+      <h1 className="text-4xl font-bold">Imanol-DS</h1>
+      <p className="mt-2 text-gray-600">
+        El sistema de diseño de Osaki. Elige una página en el menú de arriba o aquí:
+      </p>
+      <ul className="mt-6 flex flex-col gap-2">
+        {paginas.map(({ ruta, titulo }) => (
+          <li key={ruta}>
+            <a href={`#/${ruta}`} className="font-medium text-teal-700 hover:underline">
+              {titulo}
+            </a>
+            <span className="ml-2 font-mono text-sm text-gray-500">#/{ruta}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 function App() {
+  const [ruta, setRuta] = useState(rutaActual)
+
+  // Cuando cambia la dirección (al pulsar un enlace del menú), cambiamos de página.
+  useEffect(() => {
+    const alCambiar = () => setRuta(rutaActual())
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
+
+  const pagina = paginas.find((p) => p.ruta === ruta)
+  const Componente = pagina?.Componente ?? Inicio
+
   return (
-    <main className="mx-auto max-w-6xl p-8 text-gray-900">
-      <h1 className="text-4xl font-bold">Tailwind</h1>
-      <p className="mt-2 max-w-2xl text-gray-600">
-        Estos son los valores que Tailwind trae por defecto. Todavía no son los
-        de nuestro design system: aquí no hay nombres como "primary" o
-        "danger", solo los nombres propios de Tailwind.
-      </p>
+    <div className="flex h-dvh flex-col bg-white">
+      <nav
+        aria-label="Páginas"
+        className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-gray-200 bg-white px-4 py-2"
+      >
+        <a href="#/" className="mr-3 font-bold text-gray-900">
+          Imanol-DS
+        </a>
+        {paginas.map(({ ruta: rutaPagina, titulo }) => {
+          const activa = rutaPagina === ruta
+          return (
+            <a
+              key={rutaPagina}
+              href={`#/${rutaPagina}`}
+              aria-current={activa ? 'page' : undefined}
+              className={`rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap ${
+                activa ? 'bg-teal-50 text-teal-700' : 'text-gray-600 hover:bg-gray-100'
+              }`}
+            >
+              {titulo}
+            </a>
+          )
+        })}
+      </nav>
 
-      <Seccion titulo="Paleta de color">
-        <div className="mb-2 grid grid-cols-[6rem_repeat(11,1fr)] gap-1 text-xs text-gray-500">
-          <span />
-          {tonos.map((tono) => (
-            <span key={tono} className="text-center">{tono}</span>
-          ))}
-        </div>
-        <div className="space-y-1">
-          {colores.map((color) => (
-            <div key={color} className="grid grid-cols-[6rem_repeat(11,1fr)] items-center gap-1">
-              <span className="text-sm font-medium">{color}</span>
-              {tonos.map((tono) => (
-                <div
-                  key={tono}
-                  title={`${color}-${tono}`}
-                  className={`h-10 rounded-md bg-${color}-${tono}`}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="Escala de espaciado">
-        <p className="mb-4 text-sm text-gray-600">
-          Cada paso vale 4 px. Se usa en márgenes, rellenos, huecos y tamaños
-          (por ejemplo <code>p-4</code>, <code>gap-2</code>, <code>w-12</code>).
-        </p>
-        <div className="space-y-1">
-          {espacios.map((paso) => (
-            <div key={paso} className="flex items-center gap-4 text-sm">
-              <span className="w-12 font-mono">{paso}</span>
-              <span className="w-16 text-gray-500">{aPixeles(paso)}</span>
-              <div className={`h-4 bg-sky-500 w-${paso}`} />
-            </div>
-          ))}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="Radios">
-        <div className="flex flex-wrap gap-6">
-          {radios.map(({ clase, valor }) => (
-            <div key={clase} className="flex flex-col items-center gap-2 text-sm">
-              <div className={`size-20 bg-indigo-200 ${clase}`} />
-              <span className="font-mono">{clase}</span>
-              <span className="text-gray-500">{valor}</span>
-            </div>
-          ))}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="Tamaños de texto">
-        <div className="space-y-3">
-          {textos.map(({ clase, valor }) => (
-            <div key={clase} className="flex items-baseline gap-4">
-              <span className="w-20 shrink-0 font-mono text-sm">{clase}</span>
-              <span className="w-16 shrink-0 text-sm text-gray-500">{valor}</span>
-              <span className={`${clase} truncate`}>Osaki cuida de ti</span>
-            </div>
-          ))}
-        </div>
-      </Seccion>
-
-      <Seccion titulo="Iconos de Tabler">
-        <div className="grid grid-cols-4 gap-4 sm:grid-cols-8">
-          {iconos.map(({ nombre, Icono }) => (
-            <div key={nombre} className="flex flex-col items-center gap-2 text-center">
-              <Icono size={32} stroke={1.5} />
-              <span className="text-xs break-all text-gray-600">{nombre}</span>
-            </div>
-          ))}
-        </div>
-      </Seccion>
-    </main>
+      <main className="min-h-0 flex-1 overflow-y-auto">
+        <Componente />
+      </main>
+    </div>
   )
 }
 

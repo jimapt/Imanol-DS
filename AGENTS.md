@@ -31,3 +31,11 @@ Cada componente vive en `src/components/` y siempre va acompañado de dos cosas,
 2. **Su fila en `docs/componentes.md`**: la tabla de estado de los componentes, con ✅ en la columna Storybook cuando tenga historia. Mantén la tabla en orden alfabético.
 
 `docs/componentes.md` es la fuente única del estado de los componentes: no copies su contenido en ningún otro sitio. La página Status de Storybook (`src/stories/Status.mdx`) ya la lee y la pinta sola.
+
+## Pantallas
+
+Cada pantalla vive en `src/screens/`, en su propio archivo (por ejemplo `src/screens/antes.tsx`):
+
+- Exporta por defecto el componente de la pantalla y, si quieres, `export const titulo = '…'` con el nombre que sale en el menú.
+- Se construye con los componentes de `src/components/`.
+- `App.tsx` es el índice: encuentra solas las pantallas de `src/screens/` y les da una dirección con el nombre del archivo (`src/screens/antes.tsx` → `#/antes`). No hay que apuntarlas en ningún otro sitio.
