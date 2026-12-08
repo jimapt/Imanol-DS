@@ -38,6 +38,19 @@ export const Desactivado: Story = {
   args: { disabled: true, placeholder: 'No se puede editar' },
 }
 
+// Todos los estados juntos, para compararlos de un vistazo.
+export const Estados: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      <Input {...args} label="Normal" />
+      <Input {...args} label="Con ayuda" hint="Como aparece en tu DNI" />
+      <Input {...args} label="Con icono" icon={IconSearch} placeholder="Medicamento…" />
+      <Input {...args} label="Con error" defaultValue="hola@" error="Revisa el correo: falta el final" />
+      <Input {...args} label="Desactivado" disabled placeholder="No se puede editar" />
+    </div>
+  ),
+}
+
 export const Tamanos: Story = {
   name: 'Tamaños',
   render: (args) => (
