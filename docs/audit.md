@@ -147,3 +147,88 @@ Hay dos grosores distintos: `2` en Badge y Button, y `1.75` en Card e Input.
     - En Badge, `color` es un significado (`success`…), no un color CSS.
 12. **Card coloca `children` entre la cabecera y el pie.** El título, la descripción y el pie no van dentro de `children`, sino en sus props `title`, `description` y `footer`.
 13. **Los nombres internos están en español y las props en inglés.** Los tipos y los objetos de estilos se llaman `Variante`, `Tamano`, `Relleno`, `estilosVariante`, `estilosTamano`…, pero las props públicas son `variant`, `size`, `padding`… Un agente que busque `Variant` o `sizeStyles` en el código no lo encontrará.
+
+---
+
+## 5. Prueba sin reglas
+
+La prueba consistió en pedir una pantalla (el asistente, `src/screens/antes.tsx`) cuando el sistema todavía no tenía reglas: ni colores con nombre propio, ni pautas sobre cuándo crear un componente. Esta sección recoge lo que salió mal. La revisión es del 9 de diciembre de 2026, sobre `main` después de fusionar la PR 7.
+
+Todas las líneas son de `src/screens/antes.tsx`, salvo las que dicen otro archivo.
+
+**Resumen:** la pantalla usa Button, Input, Card y Badge, pero todo lo que esos componentes no cubrían se resolvió con clases de Tailwind escritas a mano. En algunos casos, copiando un trozo de un componente con pequeñas diferencias.
+
+### 5.1 Valores escritos a mano
+
+No hay colores en hexadecimal ni medidas en `px` dentro de clases. Pero hay colores de Tailwind sin nombre propio, números sueltos y radios que ningún componente usa.
+
+**Colores**
+
+| Línea | Valor | Dónde | Problema |
+| --- | --- | --- | --- |
+| 102 | `bg-white` | Fondo de la pantalla | Color de fondo sin nombre propio |
+| 104 | `border-gray-200` | Línea bajo la cabecera | Repetido en la línea 199 y en `Card.tsx:78` |
+| 106 | `bg-teal-50 text-teal-700` | Círculo del icono de la cabecera | Copiado de `Card.tsx:64` |
+| 110 | `text-gray-900` | Título de la cabecera | Color de texto sin nombre propio |
+| 111 | `text-gray-500` | Subtítulo de la cabecera | El mismo papel que la descripción de la Card, que usa `text-gray-600` (`Card.tsx:70`) |
+| 179 | `bg-teal-600 text-white` | Burbuja de la persona | Es el color de `Button variant="primary"` (`Button.tsx:36`), pero escrito como `teal-600` |
+| 180 | `bg-gray-100 text-gray-900` | Burbuja del asistente | Color de fondo sin nombre propio |
+| 185 | `text-gray-400` | Autor y hora del mensaje | Tercer gris distinto para texto secundario (con 111 y `Card.tsx:70`) |
+| 199 | `border-gray-200` | Línea sobre el campo para escribir | Repite la línea 104 |
+
+**Números sueltos**
+
+| Línea | Valor | Problema |
+| --- | --- | --- |
+| 107 | `size={22} stroke={1.75}` | Tamaño y grosor del icono, copiados de `Card.tsx:65` |
+
+**Radios que no usa ningún componente**
+
+| Línea | Valor | Problema |
+| --- | --- | --- |
+| 177 | `rounded-2xl` | Los componentes usan `rounded-full`, `rounded-xl` y `rounded-lg` |
+| 179 | `rounded-br-sm` | Esquina de abajo a la derecha de la burbuja de la persona |
+| 180 | `rounded-bl-sm` | Esquina de abajo a la izquierda de la burbuja del asistente |
+
+**Espacios y anchos que no salen de ningún componente**
+
+| Línea | Valor | Dónde |
+| --- | --- | --- |
+| 104 | `px-6 py-4` | Relleno de la cabecera |
+| 131 | `px-6 py-6` | Relleno del historial |
+| 177 | `px-4 py-2.5`, `max-w-md` | Relleno y ancho máximo de la burbuja |
+| 199 | `px-6 py-4` | Relleno de la zona de escribir |
+
+El relleno lateral `px-6` se repite en tres sitios (104, 131 y 199). Si cambia uno, los bordes dejan de quedar alineados.
+
+### 5.2 Componentes copiados en vez de usados
+
+| Líneas | Qué se copió | De dónde | Qué salió mal |
+| --- | --- | --- | --- |
+| 104-113 | Cabecera: icono + título + subtítulo | La cabecera de la Card (`Card.tsx:61-72`: `icon`, `title` y `description`) | Se rehízo a mano y ahora es distinta: el icono va en un círculo (`rounded-full`) y no en un cuadrado (`rounded-lg`, `Card.tsx:64`); el subtítulo usa `gray-500` y no `gray-600`; el título es un `h1` y no un `h3` |
+| 106-108 | Icono dentro de un fondo de color | `Card.tsx:64-66` | Copia casi exacta (mismo color, mismo tamaño, mismo icono de 22) con otro radio. No existe un componente para "icono con fondo", así que cada pantalla lo repetirá a su manera |
+| 104 y 199 | Línea de separación (`border-b` / `border-t border-gray-200`) | El pie de la Card (`Card.tsx:78`) | No hay un componente "Separador". La línea se escribe a mano cada vez |
+| 176-184 | Burbuja de mensaje | Nada: es un componente nuevo escrito dentro de la pantalla | Debería vivir en `src/components/`, con su historia en Storybook y su fila en `docs/componentes.md`, como pide `AGENTS.md`. Ahora no se puede reutilizar ni revisar en Storybook |
+| 185-187 | Autor y hora del mensaje | Nada: también nuevo | Va pegado a la burbuja y debería formar parte del mismo componente |
+| 133-165 | Estado vacío | La Card, usada como estado vacío | No hay un componente "Estado vacío". La Card sirve, pero el centrado (133) y el ancho (`w-full max-w-md`, 140) se ponen a mano |
+| 158 | `className="justify-start"` en un Button | Cambia por fuera cómo se alinea el botón | El Button ya trae `justify-center` (`Button.tsx:77`). Gana `justify-start` solo porque Tailwind lo coloca después en su CSS, no porque esté escrito después. Si Tailwind cambia ese orden, las sugerencias volverán a salir centradas |
+| 207 | `className="flex-1"` en el Input | Estira el campo | Funciona de casualidad: en Input, `className` va a la caja de fuera y no al campo (sección 4, punto 8). Si eso cambia, el campo dejará de ocupar el ancho |
+
+### 5.3 Nombres distintos de los de los componentes
+
+| Línea | En la pantalla | En los componentes | Problema |
+| --- | --- | --- | --- |
+| 38-40, 152, 156 | `icono` (en la lista de sugerencias) | `icon` en los cuatro componentes | El mismo concepto con dos nombres. Aquí hay que traducir `icono` a `icon` al pasarlo al Button (156) |
+| 33, 152 | `texto` | `children` en Button y Badge, `title` / `description` en Card | El texto de un mensaje o de una sugerencia no se llama igual que en ningún componente |
+| 32 | `autor: 'persona' \| 'asistente'` | No hay equivalente | Decide el color y el lado de la burbuja (170, 174, 178), pero no es una `variant` como en Button o Card. Un componente de burbuja tendría que elegir entre `variant`, `color` o `autor` |
+| 115 | `<Badge color="success">En línea</Badge>` | `success` significa "éxito" (verde) | Se usa "éxito" para decir "disponible". No existe un color para estados como "en línea" o "activo" |
+| 179 | `bg-teal-600` | `variant="primary"` en Button | El color principal se llama `primary` en el Button y `teal-600` en la pantalla |
+| 104, 199 | `border-b` / `border-t` escritos a mano | `footer` en Card | La Card llama `footer` a "zona de abajo con línea". La pantalla tiene dos zonas así, la cabecera y la de escribir, y ninguna usa ese nombre |
+| 103, 130, 196 | Comentarios "Cabecera", "Historial o estado vacío", "Campo para escribir" | No hay componentes con esos nombres | Las partes de la pantalla tienen nombre en los comentarios, pero no en el sistema de diseño |
+
+### 5.4 Qué nos dice la prueba
+
+- **Sin colores con nombre propio, cada pantalla vuelve a elegir tonos.** Aquí hay tres grises distintos para texto secundario (`gray-400`, `gray-500` y `gray-600`).
+- **Lo que no es un componente se copia, y al copiarlo cambia.** Es lo que pasó con el icono con fondo y con la cabecera.
+- **Las piezas nuevas que necesitaba la pantalla se quedaron dentro de ella:** la burbuja, el estado vacío y el separador. No tienen historia en Storybook ni fila en `docs/componentes.md`.
+- **Los nombres de la pantalla (`icono`, `texto`, `autor`) no siguen los de los componentes (`icon`, `children`, `variant`).**
