@@ -1,0 +1,12 @@
+import { Meta, Markdown } from '@storybook/addon-docs/blocks'
+
+{/*
+  Página "Status".
+  No escribe la tabla: la lee tal cual de docs/componentes.md (gracias a "?raw",
+  que trae el archivo como texto) y la pinta. Así solo hay un sitio que mantener.
+*/}
+import estado from '../../docs/componentes.md?raw'
+
+<Meta title="Status" />
+
+<Markdown>{estado}</Markdown>
