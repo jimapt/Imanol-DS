@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Storybook construido (se genera con npm run build-storybook)
+storybook-static
+*storybook.log
