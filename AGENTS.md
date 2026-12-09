@@ -23,6 +23,18 @@ Imanol-DS reúne las piezas con las que se construyen esas pantallas: fundamento
 - **Explica los cambios sin jerga**: qué has cambiado y por qué, con palabras sencillas que entienda alguien que está aprendiendo.
 - **Si cambias `package.json`, actualiza `package-lock.json` en la misma PR**.
 
+## Decisiones
+
+Las decisiones del design system viven en `docs/adr/`, una por archivo. Cada una es un ADR ("registro de decisión"): explica qué se decidió, por qué y qué implica.
+
+- **Léelas antes de proponer un cambio** que afecte al alcance de Imanol-DS o a sus principios: qué entra en el sistema, los tokens, los nombres de las props, la accesibilidad o la documentación.
+- **Nunca contradigas un ADR sin escribir uno nuevo.** Si un cambio va en contra de lo decidido, primero escribe un ADR nuevo en `docs/adr/` que explique la nueva decisión y diga a cuál sustituye. Después haz el cambio.
+- **Cada ADR nuevo se apunta en esta lista, en la misma PR.** Usa el número siguiente (`002`, `003`…) y un nombre corto: `docs/adr/002-colores.md`.
+
+| ADR | Decisión | Estado |
+| --- | --- | --- |
+| [ADR-001](docs/adr/001-alcance.md) | Alcance y principios: qué entra en Imanol-DS y los cinco principios que se comprueban (tokens, pantallas que solo colocan componentes, mismo idioma en las props, WCAG 2.2 AA y documentación en una sola fuente) | Aceptado |
+
 ## Cuando crees o cambies un componente
 
 Cada componente vive en `src/components/` y siempre va acompañado de dos cosas, en la misma PR:
